@@ -1,0 +1,258 @@
+# Model lifecycle snapshot.
+# A shutdown_date is present only when this repository's author read it on the
+# vendor page in source_url on source_retrieved. Empty means the page did not
+# give a date (or the page could not be read). Do not fill gaps from blogs.
+retrieved: "2026-12-04"
+entries:
+  - id: gpt-5
+    vendor: openai
+    kind: model
+    match: ["gpt-5", "gpt-5-2025-08-07"]
+    shutdown_date: "2026-12-11"
+    replacement: "gpt-6.2-sol"
+    source_url: "https://developers.openai.com/api/docs/deprecations"
+    source_retrieved: "2026-12-04"
+    notes: "Upcoming deprecations table. Notice date on that page: 2026-06-11. Status: Deprecated."
+
+  - id: gpt-5-mini
+    vendor: openai
+    kind: model
+    match: ["gpt-5-mini", "gpt-5-mini-2025-08-07"]
+    shutdown_date: "2026-12-11"
+    replacement: "gpt-6.1-terra"
+    source_url: "https://developers.openai.com/api/docs/deprecations"
+    source_retrieved: "2026-12-04"
+    notes: "Upcoming deprecations table. Notice date on that page: 2026-06-11."
+
+  - id: gpt-5-nano
+    vendor: openai
+    kind: model
+    match: ["gpt-5-nano", "gpt-5-nano-2025-08-07"]
+    shutdown_date: "2026-12-11"
+    replacement: "gpt-6-luna"
+    source_url: "https://developers.openai.com/api/docs/deprecations"
+    source_retrieved: "2026-12-04"
+    notes: "Upcoming deprecations table. Notice date on that page: 2026-06-11."
+
+  - id: gpt-5-pro
+    vendor: openai
+    kind: model
+    match: ["gpt-5-pro", "gpt-5-pro-2025-10-06"]
+    shutdown_date: "2026-12-11"
+    replacement: "gpt-6.2-sol (reasoning.mode: pro) in the Responses API"
+    source_url: "https://developers.openai.com/api/docs/deprecations"
+    source_retrieved: "2026-12-04"
+    notes: "Upcoming deprecations table. Notice date on that page: 2026-06-11."
+
+  - id: o3
+    vendor: openai
+    kind: model
+    match: ["o3", "o3-2025-04-16"]
+    shutdown_date: "2026-12-11"
+    replacement: "gpt-6.2-sol"
+    source_url: "https://developers.openai.com/api/docs/deprecations"
+    source_retrieved: "2026-12-04"
+    notes: "Upcoming deprecations table. Notice date on that page: 2026-06-11."
+
+  - id: o3-pro
+    vendor: openai
+    kind: model
+    match: ["o3-pro", "o3-pro-2025-06-10"]
+    shutdown_date: "2026-12-11"
+    replacement: "gpt-6.2-sol (reasoning.mode: pro) in the Responses API"
+    source_url: "https://developers.openai.com/api/docs/deprecations"
+    source_retrieved: "2026-12-04"
+    notes: "Upcoming deprecations table. Notice date on that page: 2026-06-11."
+
+  - id: gpt-4o
+    vendor: openai
+    kind: model
+    match: ["gpt-4o", "gpt-4o-2024-08-06", "gpt-4o-2024-11-20"]
+    shutdown_date: "2027-01-14"
+    replacement: "gpt-6-luna"
+    source_url: "https://developers.openai.com/api/docs/deprecations"
+    source_retrieved: "2026-12-04"
+    notes: >
+      The row is titled GPT-4o and names snapshots gpt-4o-2024-08-06 and
+      gpt-4o-2024-11-20. The bare alias gpt-4o is included because that row
+      is the GPT-4o row. Notice date on that page: 2026-10-14.
+
+  - id: gpt-4o-mini
+    vendor: openai
+    kind: model
+    match: ["gpt-4o-mini", "gpt-4o-mini-2024-07-18"]
+    shutdown_date: "2027-01-14"
+    replacement: "gpt-6-luna"
+    source_url: "https://developers.openai.com/api/docs/deprecations"
+    source_retrieved: "2026-12-04"
+    notes: "Row title GPT-4o mini, snapshot gpt-4o-mini-2024-07-18. Notice date 2026-10-14."
+
+  - id: gpt-4.1
+    vendor: openai
+    kind: model
+    match: ["gpt-4.1", "gpt-4.1-2025-04-14"]
+    shutdown_date: "2027-01-14"
+    replacement: "gpt-6-luna"
+    source_url: "https://developers.openai.com/api/docs/deprecations"
+    source_retrieved: "2026-12-04"
+    notes: "Row title GPT-4.1, snapshot gpt-4.1-2025-04-14. Notice date 2026-10-14."
+
+  - id: gpt-4.1-mini
+    vendor: openai
+    kind: model
+    match: ["gpt-4.1-mini", "gpt-4.1-mini-2025-04-14"]
+    shutdown_date: "2027-01-14"
+    replacement: "gpt-6-luna"
+    source_url: "https://developers.openai.com/api/docs/deprecations"
+    source_retrieved: "2026-12-04"
+    notes: "Row title GPT-4.1 mini, snapshot gpt-4.1-mini-2025-04-14. Notice date 2026-10-14."
+
+  - id: gpt-5.1
+    vendor: openai
+    kind: model
+    match: ["gpt-5.1", "gpt-5.1-2025-11-13"]
+    shutdown_date: "2027-04-01"
+    replacement: "gpt-6.2-sol"
+    source_url: "https://developers.openai.com/api/docs/deprecations"
+    source_retrieved: "2026-12-04"
+    notes: "Upcoming deprecations table. Notice date on that page: 2026-10-01."
+
+  - id: gpt-4
+    vendor: openai
+    kind: model
+    match: ["gpt-4", "gpt-4-0613"]
+    shutdown_date: "2026-10-23"
+    replacement: "gpt-5.6-sol"
+    source_url: "https://developers.openai.com/api/docs/deprecations"
+    source_retrieved: "2026-12-04"
+    notes: "Past deprecations table. The same date lists gpt-4-0613, gpt-4, and completions aliases."
+
+  - id: gpt-4-turbo
+    vendor: openai
+    kind: model
+    match: ["gpt-4-turbo", "gpt-4-turbo-2024-04-09"]
+    shutdown_date: "2026-10-23"
+    replacement: "gpt-5.6-sol"
+    source_url: "https://developers.openai.com/api/docs/deprecations"
+    source_retrieved: "2026-12-04"
+    notes: "Past deprecations table."
+
+  - id: gpt-3.5-turbo
+    vendor: openai
+    kind: model
+    match: ["gpt-3.5-turbo", "gpt-3.5-turbo-0125"]
+    shutdown_date: "2026-10-23"
+    replacement: "gpt-5.6-terra"
+    source_url: "https://developers.openai.com/api/docs/deprecations"
+    source_retrieved: "2026-12-04"
+    notes: "Past deprecations table."
+
+  - id: o3-mini
+    vendor: openai
+    kind: model
+    match: ["o3-mini", "o3-mini-2025-01-31"]
+    shutdown_date: "2026-10-23"
+    replacement: "gpt-5.6-sol"
+    source_url: "https://developers.openai.com/api/docs/deprecations"
+    source_retrieved: "2026-12-04"
+    notes: "Past deprecations table."
+
+  - id: o1
+    vendor: openai
+    kind: model
+    match: ["o1", "o1-2024-12-17"]
+    shutdown_date: "2026-10-23"
+    replacement: "gpt-5.6-sol"
+    source_url: "https://developers.openai.com/api/docs/deprecations"
+    source_retrieved: "2026-12-04"
+    notes: "Past deprecations table."
+
+  - id: gigachat-2
+    vendor: gigachat
+    kind: service
+    match: ["GigaChat-2", "GigaChat", "GigaChat-2-Pro", "GigaChat-Pro", "GigaChat-2-Max", "GigaChat-Max"]
+    shutdown_date: "2026-11-30"
+    replacement: "cloud.ru GigaChat catalog (the page does not name a drop-in model id)"
+    source_url: "https://developers.sber.ru/docs/ru/gigachat/tariffs/legal-tariffs"
+    source_retrieved: "2026-12-04"
+    notes: >
+      Legal-entity tariffs page, updated 4 December 2026: pay-as-you-go works
+      through 30 November 2026 inclusive. After that date the page says
+      requests to the GigaChat API are not processed. The same page says the
+      old host https://gigachat.devices.sberbank.ru/ keeps working through
+      24 December 2026 inclusive, and names https://api.giga.chat as the
+      target address. This row is that service date, applied to the model ids
+      the page lists. It is not a separate date printed on each model card.
+      The model selection page (retrieved the same day) does not give a
+      per-model shutdown date.
+
+  - id: gigachat-3-ultra
+    vendor: gigachat
+    kind: model
+    match: ["GigaChat-3-Ultra"]
+    shutdown_date:
+    replacement:
+    source_url: "https://developers.sber.ru/docs/ru/gigachat/guides/selecting-a-model"
+    source_retrieved: "2026-12-04"
+    notes: >
+      Listed as available to individuals in freemium. No shutdown date on the
+      model selection page retrieved 2026-12-04. The legal-entity pay-as-you-go
+      paragraph is not copied onto this id because that page's price table
+      does not list GigaChat-3-Ultra.
+
+  - id: yandexgpt-5-lite
+    vendor: yandex
+    kind: model
+    match: ["yandexgpt-5-lite"]
+    shutdown_date:
+    replacement:
+    source_url: "https://aistudio.yandex.ru/docs/ru/ai-studio/concepts/generation/models"
+    source_retrieved: "2026-12-04"
+    notes: >
+      No date recorded. On 2026-12-04 the model catalog URL returned a Yandex
+      captcha, so the page text was not read. Secondary writeups are not
+      copied into shutdown_date.
+
+  - id: yandexgpt-5-pro
+    vendor: yandex
+    kind: model
+    match: ["yandexgpt-5-pro"]
+    shutdown_date:
+    replacement:
+    source_url: "https://aistudio.yandex.ru/docs/ru/ai-studio/concepts/generation/models"
+    source_retrieved: "2026-12-04"
+    notes: "No date recorded. The model catalog page was not readable on 2026-12-04 (captcha)."
+
+  - id: yandexgpt-5.1
+    vendor: yandex
+    kind: model
+    match: ["yandexgpt-5.1"]
+    shutdown_date:
+    replacement:
+    source_url: "https://aistudio.yandex.ru/docs/ru/ai-studio/concepts/generation/models"
+    source_retrieved: "2026-12-04"
+    notes: "No date recorded. The model catalog page was not readable on 2026-12-04 (captcha)."
+
+  - id: aliceai-llm
+    vendor: yandex
+    kind: model
+    match: ["aliceai-llm"]
+    shutdown_date:
+    replacement:
+    source_url: "https://aistudio.yandex.ru/docs/ru/ai-studio/concepts/generation/models"
+    source_retrieved: "2026-12-04"
+    notes: "No date recorded. The model catalog page was not readable on 2026-12-04 (captcha)."
+
+  - id: yandexgpt-latest
+    vendor: yandex
+    kind: model
+    match: ["yandexgpt/latest"]
+    shutdown_date:
+    replacement:
+    source_url: "https://github.com/yandex-cloud/docs/blob/master/md-docs/functions/tutorials/create-ai-agent-function.md"
+    source_retrieved: "2026-12-04"
+    notes: >
+      The Cloud Functions tutorial shows gpt://<folder>/yandexgpt/latest as an
+      example URI and points at the model catalog for the real name. No
+      shutdown date is printed in that tutorial. The alias is not pinned to a
+      generation here.

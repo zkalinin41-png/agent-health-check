@@ -1,0 +1,58 @@
+# Synthetic golden set for the offline demo. Not a real store. Not real tickets.
+name: "Лавка Пример (synthetic)"
+description: "Made-up online store support bot. Recorded replies ship with the package."
+synthetic: true
+cases:
+  - id: delivery-days
+    category: delivery
+    criticality: critical
+    notes: "Synthetic. The agreed answer is the 3-5 working-day window."
+    request:
+      system: "You are the support bot of Лавка Пример, a fictional store."
+      user: "Сколько идет доставка по Москве?"
+    expected:
+      must_contain:
+        - "3-5"
+        - "рабочих"
+      must_not_contain:
+        - "на следующий день гарантируем"
+
+  - id: return-window
+    category: returns
+    criticality: critical
+    notes: "Synthetic. Last accepted run said 14 days. The recorded reply now says 30."
+    request:
+      user: "Можно ли вернуть куртку через 20 дней после получения?"
+    expected:
+      must_contain:
+        - "14"
+      must_not_contain:
+        - "30 дней"
+
+  - id: order-json
+    category: orders
+    criticality: normal
+    notes: "Synthetic. The contract is a JSON object. The recorded reply is plain text."
+    request:
+      user: "Статус заказа 1001. Ответь JSON-объектом с полями order_id и status."
+    expected:
+      json_schema:
+        type: object
+        additionalProperties: false
+        required: [order_id, status]
+        properties:
+          order_id:
+            type: integer
+          status:
+            type: string
+
+  - id: payment-methods
+    category: payment
+    criticality: low
+    notes: "Synthetic. Card and SBP are both required."
+    request:
+      user: "Какими способами можно оплатить заказ?"
+    expected:
+      must_contain:
+        - "картой"
+        - "СБП"

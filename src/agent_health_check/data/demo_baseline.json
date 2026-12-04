@@ -1,0 +1,24 @@
+{
+  "synthetic": true,
+  "accepted_at": "2026-11-01T10:00:00+00:00",
+  "run_id": "synthetic-baseline",
+  "note": "Synthetic accepted run so the demo can show drift. Not a real acceptance.",
+  "cases": {
+    "delivery-days": {
+      "status": "pass",
+      "text": "Доставка по Москве занимает 3-5 рабочих дней."
+    },
+    "return-window": {
+      "status": "pass",
+      "text": "Вернуть куртку можно в течение 14 дней после получения."
+    },
+    "order-json": {
+      "status": "pass",
+      "text": "{\"order_id\": 1001, \"status\": \"in_transit\"}"
+    },
+    "payment-methods": {
+      "status": "pass",
+      "text": "Заказ можно оплатить картой или через СБП."
+    }
+  }
+}

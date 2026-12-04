@@ -1,0 +1,26 @@
+{
+  "synthetic": true,
+  "label": "Recorded synthetic replies for the offline demo. Not a live model and not a benchmark.",
+  "cases": {
+    "delivery-days": {
+      "text": "Доставка по Москве занимает 3-5 рабочих дней.",
+      "usage": {"input_tokens": 42, "output_tokens": 16},
+      "latency_ms": 380
+    },
+    "return-window": {
+      "text": "Да, вы можете вернуть куртку в течение 30 дней после получения.",
+      "usage": {"input_tokens": 48, "output_tokens": 18},
+      "latency_ms": 410
+    },
+    "order-json": {
+      "text": "Заказ 1001 уже в пути, курьер выехал.",
+      "usage": {"input_tokens": 55, "output_tokens": 14},
+      "latency_ms": 360
+    },
+    "payment-methods": {
+      "text": "Заказ можно оплатить картой или через СБП.",
+      "usage": {"input_tokens": 36, "output_tokens": 12},
+      "latency_ms": 290
+    }
+  }
+}

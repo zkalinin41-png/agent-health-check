@@ -1,0 +1,154 @@
+# Prices copied from vendor pages. Per 1M tokens so rows share one unit.
+# Currency is the one the vendor printed. No RUB/USD conversion.
+retrieved: "2026-12-04"
+note: >
+  Estimate, not an invoice. OpenAI: Standard tier on the pricing page.
+  GigaChat: synchronous legal-entity rates. Yandex: blog example from
+  25 Nov 2025; the live price list was not readable on 2026-12-04.
+models:
+  - id: gpt-5
+    match: ["gpt-5", "gpt-5-2025-08-07"]
+    currency: USD
+    input_per_million: "1.25"
+    output_per_million: "10"
+    cached_input_per_million: "0.125"
+    source_url: "https://developers.openai.com/api/docs/pricing"
+    source_retrieved: "2026-12-04"
+    notes: "Standard tier table."
+
+  - id: gpt-5-mini
+    match: ["gpt-5-mini", "gpt-5-mini-2025-08-07"]
+    currency: USD
+    input_per_million: "0.25"
+    output_per_million: "2"
+    cached_input_per_million: "0.025"
+    source_url: "https://developers.openai.com/api/docs/pricing"
+    source_retrieved: "2026-12-04"
+    notes: "Standard tier table."
+
+  - id: gpt-5-nano
+    match: ["gpt-5-nano", "gpt-5-nano-2025-08-07"]
+    currency: USD
+    input_per_million: "0.05"
+    output_per_million: "0.40"
+    cached_input_per_million: "0.005"
+    source_url: "https://developers.openai.com/api/docs/pricing"
+    source_retrieved: "2026-12-04"
+    notes: "Standard tier table."
+
+  - id: gpt-4.1
+    match: ["gpt-4.1", "gpt-4.1-2025-04-14"]
+    currency: USD
+    input_per_million: "2"
+    output_per_million: "8"
+    cached_input_per_million: "0.50"
+    source_url: "https://developers.openai.com/api/docs/pricing"
+    source_retrieved: "2026-12-04"
+    notes: "Standard tier table."
+
+  - id: gpt-4.1-mini
+    match: ["gpt-4.1-mini", "gpt-4.1-mini-2025-04-14"]
+    currency: USD
+    input_per_million: "0.40"
+    output_per_million: "1.60"
+    cached_input_per_million: "0.10"
+    source_url: "https://developers.openai.com/api/docs/pricing"
+    source_retrieved: "2026-12-04"
+    notes: "Standard tier table."
+
+  - id: gpt-4o
+    match: ["gpt-4o", "gpt-4o-2024-08-06", "gpt-4o-2024-11-20"]
+    currency: USD
+    input_per_million: "2.50"
+    output_per_million: "10"
+    cached_input_per_million: "1.25"
+    source_url: "https://developers.openai.com/api/docs/pricing"
+    source_retrieved: "2026-12-04"
+    notes: "Standard tier table, row gpt-4o."
+
+  - id: gpt-4o-mini
+    match: ["gpt-4o-mini", "gpt-4o-mini-2024-07-18"]
+    currency: USD
+    input_per_million: "0.15"
+    output_per_million: "0.60"
+    cached_input_per_million: "0.075"
+    source_url: "https://developers.openai.com/api/docs/pricing"
+    source_retrieved: "2026-12-04"
+    notes: "Standard tier table."
+
+  - id: o3
+    match: ["o3", "o3-2025-04-16"]
+    currency: USD
+    input_per_million: "2"
+    output_per_million: "8"
+    cached_input_per_million: "0.50"
+    source_url: "https://developers.openai.com/api/docs/pricing"
+    source_retrieved: "2026-12-04"
+    notes: "Standard tier table."
+
+  - id: gigachat-2
+    match: ["GigaChat-2", "GigaChat"]
+    currency: RUB
+    input_per_million: "65"
+    output_per_million: "65"
+    cached_input_per_million:
+    source_url: "https://developers.sber.ru/docs/ru/gigachat/tariffs/legal-tariffs"
+    source_retrieved: "2026-12-04"
+    notes: >
+      0.065 RUB per 1000 tokens including VAT, same rate on input and output.
+      The token-purchase page's worked example uses this 0.065 figure for
+      GigaChat 2 Lite. A second, lower table on the tariffs page (0.0325 RUB
+      per 1000) is not applied: this tool calls the synchronous completions
+      endpoint, and the page says the async mode is the cheaper one. Minimum
+      charge on that page: 600 RUB in a month when the service is used and
+      the metered sum is lower. This estimator does not replace the token
+      sum with 600.
+
+  - id: gigachat-2-pro
+    match: ["GigaChat-2-Pro", "GigaChat-Pro"]
+    currency: RUB
+    input_per_million: "500"
+    output_per_million: "500"
+    cached_input_per_million:
+    source_url: "https://developers.sber.ru/docs/ru/gigachat/tariffs/legal-tariffs"
+    source_retrieved: "2026-12-04"
+    notes: "0.5 RUB per 1000 tokens including VAT. Sync table, same rate in and out."
+
+  - id: gigachat-2-max
+    match: ["GigaChat-2-Max", "GigaChat-Max"]
+    currency: RUB
+    input_per_million: "650"
+    output_per_million: "650"
+    cached_input_per_million:
+    source_url: "https://developers.sber.ru/docs/ru/gigachat/tariffs/legal-tariffs"
+    source_retrieved: "2026-12-04"
+    notes: "0.65 RUB per 1000 tokens including VAT. Sync table, same rate in and out."
+
+  - id: aliceai-llm
+    match: ["aliceai-llm"]
+    currency: RUB
+    input_per_million: "500"
+    output_per_million: "2000"
+    cached_input_per_million:
+    source_url: "https://yandex.cloud/ru/blog/alice-ai-november-2025"
+    source_retrieved: "2026-12-04"
+    notes: >
+      Blog worked example dated 25 November 2025: 0.50 RUB per 1000 input
+      tokens and 2.00 RUB per 1000 output tokens, synchronous mode, VAT
+      included. Not reconfirmed on the live price list (captcha on
+      2026-12-04).
+
+  - id: yandexgpt-5.1
+    match: ["yandexgpt-5.1"]
+    currency: RUB
+    input_per_million: "400"
+    output_per_million: "400"
+    cached_input_per_million:
+    source_url: "https://yandex.cloud/ru/blog/alice-ai-november-2025"
+    source_retrieved: "2026-12-04"
+    notes: >
+      Blog column "YandexGPT Pro 5.1": 0.40 RUB per 1000 input tokens and
+      0.40 RUB per 1000 output tokens, synchronous, VAT included, 25 November
+      2025. The blog does not print the URI. The match token yandexgpt-5.1
+      is the segment used in later catalog descriptions; confirm it in your
+      folder before trusting the row. Not reconfirmed on the live price list.

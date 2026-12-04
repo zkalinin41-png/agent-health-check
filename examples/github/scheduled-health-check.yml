@@ -1,0 +1,31 @@
+# Copy this file to .github/workflows/scheduled-health-check.yml in the
+# repository that holds your golden set. It is not active in this repo:
+# a cron here would call the placeholder URL and fail.
+#
+# Secrets are GitHub Actions secrets. Do not echo them.
+# Set only the variables your target type needs.
+
+name: Scheduled agent health check
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 6 * * 1"
+
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: zkalinin41-png/agent-health-check@main
+        with:
+          config: healthcheck.yaml
+          lang: ru
+          fail_on: critical
+        env:
+          AGENT_HTTP_TOKEN: ${{ secrets.AGENT_HTTP_TOKEN }}
+          YANDEX_API_KEY: ${{ secrets.YANDEX_API_KEY }}
+          YANDEX_IAM_TOKEN: ${{ secrets.YANDEX_IAM_TOKEN }}
+          YANDEX_FOLDER_ID: ${{ secrets.YANDEX_FOLDER_ID }}
+          GIGACHAT_CREDENTIALS: ${{ secrets.GIGACHAT_CREDENTIALS }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}

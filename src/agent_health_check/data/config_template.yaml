@@ -1,0 +1,81 @@
+# agent-health-check config
+# EN: Secrets stay in the environment. This file only names the variables.
+# RU: Секреты остаются в окружении. Здесь только имена переменных.
+# See .env.example.
+
+lang: ru
+warn_days: 30
+# How many live requests you expect in a month. Leave empty to skip the month figure.
+# Сколько живых обращений ждете за месяц. Пусто: месяц не считаем.
+requests_per_month:
+requests_per_month_note:
+golden: golden.yaml
+baseline: .agent-health-check/baseline.json
+out_dir: reports
+# Model id behind the agent. Used for the shutdown warning and the price row.
+# For an HTTP agent this string is not sent unless the body template uses {{model}}.
+# Идентификатор модели. Для HTTP-агента уходит наружу только если в шаблоне есть {{model}}.
+model: gpt-4o
+fail_on: critical
+temperature: 0
+max_tokens: 800
+
+# Pick one target. The HTTP target is the one that calls the contractor's endpoint.
+# Оставьте одну цель. HTTP вызывает сам адрес агента, который сдал подрядчик.
+target:
+  type: http
+  url: https://agent.example.com/chat
+  method: POST
+  timeout_seconds: 60
+  headers:
+    Authorization: "Bearer ${AGENT_HTTP_TOKEN}"
+  body:
+    message: "{{prompt}}"
+    case_id: "{{case_id}}"
+  response_text_path: "answer"
+  # Optional. Leave empty if the agent does not report tokens.
+  response_input_tokens_path:
+  response_output_tokens_path:
+  verify_ssl: true
+
+# Other targets (delete the http block above and use one of these):
+#
+# Yandex Foundation Models completion API.
+# API key is sent as "Authorization: Api-Key". IAM token as "Authorization: Bearer".
+# Default host is the one in Yandex's foundation-models example notebook.
+# protocol: openai uses https://ai.api.cloud.yandex.net/v1 and sends the key as Bearer,
+# which is what the current Cloud Functions tutorial does with the OpenAI SDK.
+#
+# target:
+#   type: yandex
+#   protocol: completion
+#   auth: auto
+#   api_key_env: YANDEX_API_KEY
+#   iam_token_env: YANDEX_IAM_TOKEN
+#   folder_id_env: YANDEX_FOLDER_ID
+#
+# GigaChat: POST /api/v2/oauth (Basic + RqUID uuid4 + scope), then
+# POST https://api.giga.chat/v1/chat/completions with the access token.
+# Install the Russian trusted root, or set ca_bundle. verify_ssl: false is visible in the report.
+#
+# target:
+#   type: gigachat
+#   credentials_env: GIGACHAT_CREDENTIALS
+#   scope: GIGACHAT_API_PERS
+#   verify_ssl: true
+#
+# Any OpenAI-compatible POST {base_url}/chat/completions, including Yandex /v1
+# if you pass a ready gpt:// URI in `model`.
+#
+# target:
+#   type: openai
+#   base_url: https://api.openai.com/v1
+#   api_key_env: OPENAI_API_KEY
+
+judge:
+  enabled: false
+  # model: gpt-5
+  # target:
+  #   type: openai
+  #   base_url: https://api.openai.com/v1
+  #   api_key_env: OPENAI_API_KEY

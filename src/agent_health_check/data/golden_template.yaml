@@ -1,0 +1,56 @@
+# Golden set / набор примеров
+# EN: One file you keep. Real requests, the answer you would accept.
+#     Do not leave this copy in git if the text has personal data.
+# RU: Файл остается у вас. Реальные обращения и ответ, который вы считаете верным.
+#     Не кладите в git текст с персональными данными.
+#
+# id: lowercase letters, digits, hyphens.
+# criticality: critical | normal | low
+#   critical: a failed case fails the scheduled run.
+#   критичный: сбой такого примера роняет плановый запуск.
+#
+# Checks are deterministic and run first:
+#   answer + answer_mode contains|equals
+#   must_contain / must_not_contain
+#   json_schema
+#   regex (set regex_is_format: true when a miss is a broken format)
+#   numeric.expected, numeric.tolerance, optional numeric.json_path
+#   expects_refusal: true when the correct behavior is to refuse
+#   judge_rubric: used only if the config turns the judge on
+#
+# EN comments and RU comments describe the same fields.
+
+name: "Support bot"
+description: "Replace these samples with requests from your own log."
+synthetic: false
+cases:
+  - id: sample-hours
+    category: delivery
+    criticality: critical
+    notes: "Delete this sample after you add a real one."
+    request:
+      # system is optional. user is the customer message.
+      system: "You are the support assistant. Answer from the store rules only."
+      user: "How many days do I have to return an item?"
+    expected:
+      must_contain:
+        - "14"
+      must_not_contain:
+        - "no returns"
+
+  - id: sample-json
+    category: orders
+    criticality: normal
+    notes: "Format contract: a JSON object, not a sentence."
+    request:
+      user: "Return order 15 as JSON with order_id and status."
+    expected:
+      json_schema:
+        type: object
+        additionalProperties: false
+        required: [order_id, status]
+        properties:
+          order_id:
+            type: integer
+          status:
+            type: string
