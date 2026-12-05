@@ -24,7 +24,7 @@ agent-health-check init
 agent-health-check demo
 ```
 
-`demo` is offline. It writes `demo-out/report.html` and `demo-out/report.json`. The default language is Russian. Add `--lang en` for English.
+`demo` is offline. It writes `demo-out/report.html` and `demo-out/report.json`. The default language is Russian. Add `--lang en` for English. The demo clock is pinned to 4 December 2026, 17:35:55 UTC, so the report does not change when the wall clock does. `run` uses the machine date.
 
 `init` writes `healthcheck.yaml` and `golden.yaml`. Put secrets in the environment (names are in [.env.example](.env.example)), point `target` at the agent, then:
 
@@ -129,7 +129,7 @@ Retrieved 4 December 2026.
 
 The OpenAI file in this repo is a chat-model subset of that deprecations page, not the whole page (audio, image, and realtime rows are omitted). The page itself is the source of truth.
 
-`warn_days` controls the warning. On 4 December 2026 the demo model `gpt-5` is 7 days from the documented shutdown, inside the default 30-day window, so the synthetic report shows the warning. After 11 December 2026 the same row is reported as already past. That is the calendar, not a new fact.
+`warn_days` controls the warning. On the pinned demo clock (4 December 2026) the model `gpt-5` is 7 days from the documented shutdown, inside the default 30-day window, so the synthetic report shows the warning. `run` uses the machine date. On the shutdown day the row is still inside the window (0 days left). The next day it is reported as already past. That is the calendar, not a new fact.
 
 ## Cost
 
@@ -150,7 +150,7 @@ If a response has no token counts, or the model id matches no row, that case is 
 
 ## Reports and language
 
-`--lang ru` (default) or `--lang en`.
+`--lang ru` (default) or `--lang en`. The English demo titles the store `Example Shop (synthetic)`. The Russian demo titles it `Лавка Пример (synthetic)`. The recorded requests and replies stay in Russian in both reports. Those lines are the case text. A golden file can set `name_en` for the English title. When `name_en` is absent, the report keeps `name`.
 
 - Terminal, via [Rich](https://github.com/Textualize/rich).
 - `report.html`: one page, traffic light on top (`СТОП` / `ВНИМАНИЕ` / `НОРМА`), then the model calendar, the cost estimate, and a section "Что сказать подрядчику" / "What to tell the contractor" with the failing cases.
@@ -159,6 +159,25 @@ If a response has no token counts, or the model id matches no row, that case is 
 The light is red when any critical case failed, amber when only non-critical cases failed or a documented shutdown is inside the warning window (or already past), and green otherwise. A model with no date in the registry does not by itself turn the light amber.
 
 `agent-health-check accept --run reports/report.json` stores that run as the baseline. The next `run` compares against it.
+
+## Two endpoints
+
+`compare` runs one golden set against two configs and writes a side-by-side page. Use it for the contractor's endpoint against a baseline endpoint. `diff` reads two `report.json` files that already exist and writes the same page. Exit code `2` means a case status differs, or a case is only in one run. Exit code `0` means the statuses match. Exit code `1` means a file could not be read. Different wording that still passes does not change the exit code. The page still shows both replies.
+
+```bash
+agent-health-check compare \
+  --left-config contractor.yaml \
+  --right-config baseline.yaml \
+  --lang en \
+  --out compare-out
+agent-health-check diff \
+  --left compare-out/left.json \
+  --right compare-out/right.json \
+  --lang en \
+  --out diff-out
+```
+
+`compare` writes `left.json`, `right.json`, `diff.html`, and `diff.json`.
 
 ## GitHub Action
 
@@ -174,7 +193,7 @@ The composite action is [`action.yml`](action.yml) at the repository root.
     AGENT_HTTP_TOKEN: ${{ secrets.AGENT_HTTP_TOKEN }}
 ```
 
-It installs this package, runs the golden set, and uploads `report.html` as an artifact. The job fails when the fail-on rule says so. A copy-paste workflow with a Monday cron is in [`examples/github/scheduled-health-check.yml`](examples/github/scheduled-health-check.yml). It is not enabled in this repository, because a cron here would call the placeholder URL.
+It installs this package, runs the golden set, and uploads `report.html` as an artifact. The job fails when the fail-on rule says so. A copy-paste workflow with a Monday cron is in [`examples/github/scheduled-health-check.yml`](examples/github/scheduled-health-check.yml). It is not enabled in this repository, because a cron here would call the placeholder URL. A local crontab line, also a template, is in [`examples/cron/crontab.example`](examples/cron/crontab.example).
 
 CI (`.github/workflows/ci.yml`) runs Ruff, mypy, and pytest on Python 3.11 and 3.12, then a job that runs `demo` in both languages and uploads the HTML. Tests and the demo do not call a live model API.
 
@@ -191,8 +210,6 @@ CI (`.github/workflows/ci.yml`) runs Ruff, mypy, and pytest on Python 3.11 and 3
 ## Roadmap
 
 - Refresh the registry when the vendor pages change, still without filling dates that the page does not print.
-- A side-by-side diff of two saved runs.
-- A short local cron example next to the GitHub Action.
 
 ## Development
 
@@ -291,7 +308,7 @@ flowchart TD
 
 В файле нет всех строк страницы OpenAI: аудио, картинки и realtime не включены. Источник это сама страница.
 
-`warn_days` (по умолчанию 30) задает, за сколько дней предупреждать. В демо модель `gpt-5`. На 4 декабря 2026 до записанной даты 7 дней, поэтому отчет показывает предупреждение. После 11 декабря та же строка будет «дата уже прошла».
+`warn_days` (по умолчанию 30) задает, за сколько дней предупреждать. Команда `demo` всегда считает дату как 4 декабря 2026, 17:35:55 UTC. На этих часах до отключения `gpt-5` 7 дней, поэтому отчет показывает предупреждение. Команда `run` берет дату машины. В день отключения строка еще внутри окна (0 дней). На следующий день отчет пишет, что дата уже прошла.
 
 Светофор красный, если не прошел критичный пример. Желтый, если критичные прошли, но есть слабый пример или близкая (или уже прошедшая) дата отключения. Зеленый в остальных случаях. Пустая дата сама по себе свет не красит.
 
@@ -313,9 +330,17 @@ Alice AI LLM и YandexGPT Pro 5.1 взяты из [блога Yandex Cloud от 
 
 `agent-health-check accept --run reports/report.json` сохраняет запуск как базу. Следующий `run` сравнивает с ней.
 
+Английский демо-отчет называет магазин `Example Shop (synthetic)`. Русский оставляет `Лавка Пример (synthetic)`. Тексты обращений и ответов в обоих языках записаны по-русски: это текст примеров, не подписи отчета. В наборе можно задать `name_en`. Если поля нет, заголовок берется из `name`.
+
+### Два адреса
+
+`compare` гоняет один набор на двух конфигах и пишет страницу, где ответы стоят рядом. Так сравнивают адрес подрядчика с базовым адресом. `diff` читает два уже сохраненных `report.json` и пишет ту же страницу. Код `2` значит, что статус примера разошелся или примера нет в одном из запусков. Код `0` значит, что статусы совпали. Код `1` значит, что файл не прочитался. Разный текст при том же статусе «зачет» код выхода не меняет. Оба ответа на странице видны.
+
+`compare` пишет `left.json`, `right.json`, `diff.html` и `diff.json`.
+
 ### GitHub Action
 
-Файл [`action.yml`](action.yml). Пример с понедельничным cron: [`examples/github/scheduled-health-check.yml`](examples/github/scheduled-health-check.yml). В этом репозитории cron не включен: здесь нечего вызывать, URL в шаблоне учебный. Секреты только через GitHub Secrets.
+Файл [`action.yml`](action.yml). Пример с понедельничным cron: [`examples/github/scheduled-health-check.yml`](examples/github/scheduled-health-check.yml). В этом репозитории cron не включен: здесь нечего вызывать, URL в шаблоне учебный. Секреты только через GitHub Secrets. Локальная строка crontab, тоже шаблон: [`examples/cron/crontab.example`](examples/cron/crontab.example).
 
 CI гоняет ruff, mypy и pytest на Python 3.11 и 3.12 и отдельно `demo` на двух языках. Живых вызовов моделей в тестах нет.
 
@@ -323,6 +348,6 @@ CI гоняет ruff, mypy и pytest на Python 3.11 и 3.12 и отдельн�
 
 Инструмент не измеряет путь заявки после ответа агента и не считает передачи человеку. Набор примеров хорош ровно настолько, насколько вы его ведете. Реестр и цены это снимок 4 декабря 2026 года. Даты Yandex в реестре нет, потому что каталог не прочитан. Цены Yandex из блога ноября 2025, не из прайса, открытого в день снятия. Судья видит текст ответа агента, ответ может пытаться его сбить. Проверки без модели при этом не отменяются. Отчет цитирует запросы и ответы: это данные компании, в git их лучше не класть, если там персональные данные. Демо помечено как синтетика.
 
-Дальше: обновлять реестр с тех же официальных страниц, не дописывая даты; сравнение двух сохраненных запусков; короткий пример локального cron.
+Дальше: обновлять реестр с тех же официальных страниц, не дописывая даты.
 
 Разработка: [CONTRIBUTING.md](CONTRIBUTING.md). Лицензия MIT: [LICENSE](LICENSE). Вопросы безопасности: [SECURITY.md](SECURITY.md).

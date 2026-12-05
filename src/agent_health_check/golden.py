@@ -54,6 +54,7 @@ def parse_golden(data: JsonObject, *, where: str) -> GoldenSet:
     name = expect_str(data.get("name", ""), where=f"{where}.name") if "name" in data else ""
     if not name:
         raise ConfigError([f"{where}: name is required"])
+    name_en = _optional_str(data.get("name_en"), where=f"{where}.name_en")
     description = _optional_str(data.get("description"), where=f"{where}.description")
     synthetic = _optional_bool(data.get("synthetic", False), where=f"{where}.synthetic")
     raw_cases = data.get("cases")
@@ -81,6 +82,7 @@ def parse_golden(data: JsonObject, *, where: str) -> GoldenSet:
         description=description,
         synthetic=synthetic,
         cases=tuple(cases),
+        name_en=name_en,
     )
 
 

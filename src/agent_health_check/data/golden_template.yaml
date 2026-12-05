@@ -21,6 +21,8 @@
 # EN comments and RU comments describe the same fields.
 
 name: "Support bot"
+# name_en is the report title when the language is en. Omit it to keep `name`.
+# name_en: "Support bot"
 description: "Replace these samples with requests from your own log."
 synthetic: false
 cases:

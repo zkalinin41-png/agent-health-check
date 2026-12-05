@@ -71,6 +71,7 @@ class GoldenSet:
     cases: tuple[Case, ...]
     description: str | None = None
     synthetic: bool = False
+    name_en: str | None = None
 
 
 @dataclass(frozen=True)
