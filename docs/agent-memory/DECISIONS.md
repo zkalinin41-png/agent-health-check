@@ -1,6 +1,6 @@
 # Decisions
 
-Short records. Status is what the code does now. Update this when a decision changes. See [AGENTS.md](../../AGENTS.md).
+Short records. Open only when a decision is in question. Not read after compaction. Update when a decision changes. No logs or code. See [AGENTS.md](../../AGENTS.md).
 
 ## D1. One request, one reply
 
