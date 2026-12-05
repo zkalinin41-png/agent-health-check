@@ -1,4 +1,4 @@
-"""Command line: init, validate, run, accept, demo, registry."""
+"""Command line: init, validate, run, accept, demo, registry, diff, compare."""
 
 from __future__ import annotations
 
@@ -13,12 +13,21 @@ from rich.console import Console
 
 from agent_health_check import __version__
 from agent_health_check.baseline import load_baseline, write_baseline
+from agent_health_check.compare import (
+    RunDiff,
+    diff_runs,
+    diff_to_dict,
+    load_run_snapshot,
+    render_diff_html,
+    render_diff_text,
+)
 from agent_health_check.config import Config, load_config
 from agent_health_check.cost import bundled_prices
-from agent_health_check.demo import demo_config, load_demo_parts
+from agent_health_check.demo import DEMO_AS_OF, DEMO_STARTED_AT, demo_config, load_demo_parts
 from agent_health_check.domain import CostReport, Lang, LifecycleWarning, RunReport, Status, Summary
 from agent_health_check.errors import ConfigError, HealthCheckError, TargetError
 from agent_health_check.golden import load_golden
+from agent_health_check.i18n import t
 from agent_health_check.lifecycle import bundled_registry
 from agent_health_check.report_html import render_html
 from agent_health_check.report_terminal import render_terminal
@@ -48,6 +57,20 @@ def main(argv: list[str] | None = None) -> int:
             return _accept(Path(args.run), Path(args.baseline) if args.baseline else None)
         if args.command == "registry":
             return _registry(_lang(args.lang) or "ru")
+        if args.command == "diff":
+            return _diff(
+                Path(args.left),
+                Path(args.right),
+                _lang(args.lang) or "ru",
+                Path(args.out) if args.out else Path("diff-out"),
+            )
+        if args.command == "compare":
+            return _compare(
+                Path(args.left_config),
+                Path(args.right_config),
+                lang=_lang(args.lang),
+                out=Path(args.out) if args.out else Path("compare-out"),
+            )
     except (ConfigError, TargetError, HealthCheckError) as exc:
         print(str(exc), file=sys.stderr)
         return 1
@@ -97,6 +120,18 @@ def _parser() -> argparse.ArgumentParser:
 
     reg_p = sub.add_parser("registry", help="Print model shutdown rows and price-row sources.")
     reg_p.add_argument("--lang", choices=["ru", "en"], default=None)
+
+    diff_p = sub.add_parser("diff", help="Compare two saved report.json files side by side.")
+    diff_p.add_argument("--left", required=True, help="report.json from the first run.")
+    diff_p.add_argument("--right", required=True, help="report.json from the second run.")
+    diff_p.add_argument("--lang", choices=["ru", "en"], default=None)
+    diff_p.add_argument("--out", default=None)
+
+    cmp_p = sub.add_parser("compare", help="Run two configs and compare the results side by side.")
+    cmp_p.add_argument("--left-config", required=True, help="Config for the first endpoint.")
+    cmp_p.add_argument("--right-config", required=True, help="Config for the second endpoint.")
+    cmp_p.add_argument("--lang", choices=["ru", "en"], default=None)
+    cmp_p.add_argument("--out", default=None)
     return parser
 
 
@@ -137,19 +172,27 @@ def _run(path: Path, *, lang: Lang | None, out: str | None, fail_on: str | None)
     config = load_config(path)
     if lang is not None or out is not None or fail_on is not None:
         config = _override_config(config, lang=lang, out=Path(out) if out else None, fail_on=fail_on)
+    report = _execute_config(config)
+    _write_reports(report, config.out_dir)
+    return exit_code(report, config.fail_on)
+
+
+def _execute_config(config: Config) -> RunReport:
     golden = load_golden(config.golden_path)
     baseline = load_baseline(config.baseline_path)
     client = make_client(config)
+    judge_client: httpx.Client | None = None
     try:
         target = build_target(config, client)
         judge = None
         if config.judge.enabled and config.judge.target is not None:
-            judge = OpenAICompatibleTarget(httpx.Client(timeout=60), config.judge.target)
-        report = execute(config, golden, target, baseline=baseline, judge=judge)
+            judge_client = httpx.Client(timeout=60)
+            judge = OpenAICompatibleTarget(judge_client, config.judge.target)
+        return execute(config, golden, target, baseline=baseline, judge=judge)
     finally:
         client.close()
-    _write_reports(report, config.out_dir)
-    return exit_code(report, config.fail_on)
+        if judge_client is not None:
+            judge_client.close()
 
 
 def _override_config(config: Config, *, lang: Lang | None, out: Path | None, fail_on: str | None) -> Config:
@@ -172,9 +215,58 @@ def _override_config(config: Config, *, lang: Lang | None, out: Path | None, fai
 def _demo(lang: Lang, out: Path) -> int:
     golden, target, baseline = load_demo_parts()
     config = demo_config(lang, out)
-    report = execute(config, golden, target, baseline=baseline)
+    report = execute(
+        config,
+        golden,
+        target,
+        baseline=baseline,
+        today=DEMO_AS_OF,
+        started_at=DEMO_STARTED_AT,
+    )
     _write_reports(report, out)
     return 0
+
+
+def _diff(left: Path, right: Path, lang: Lang, out: Path) -> int:
+    diff = diff_runs(load_run_snapshot(left), load_run_snapshot(right))
+    _write_diff(diff, lang, out)
+    return 2 if diff.changed_count else 0
+
+
+def _compare(left_config: Path, right_config: Path, *, lang: Lang | None, out: Path) -> int:
+    left_cfg = load_config(left_config)
+    right_cfg = load_config(right_config)
+    if lang is not None:
+        left_cfg = _override_config(left_cfg, lang=lang, out=None, fail_on=None)
+        right_cfg = _override_config(right_cfg, lang=lang, out=None, fail_on=None)
+    page_lang: Lang = lang or left_cfg.lang
+    left_report = _execute_config(left_cfg)
+    right_report = _execute_config(right_cfg)
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "left.json").write_text(
+        json.dumps(report_to_dict(left_report), ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    (out / "right.json").write_text(
+        json.dumps(report_to_dict(right_report), ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    diff = diff_runs(load_run_snapshot(out / "left.json"), load_run_snapshot(out / "right.json"))
+    _write_diff(diff, page_lang, out)
+    return 2 if diff.changed_count else 0
+
+
+def _write_diff(diff: RunDiff, lang: Lang, out: Path) -> None:
+    out.mkdir(parents=True, exist_ok=True)
+    html_path = out / "diff.html"
+    json_path = out / "diff.json"
+    html_path.write_text(render_diff_html(diff, lang), encoding="utf-8")
+    json_path.write_text(
+        json.dumps(diff_to_dict(diff), ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    print(render_diff_text(diff, lang), end="")
+    print(f"{t(lang, 'wrote_html')}: {html_path}")
 
 
 def _accept(run_path: Path, baseline_path: Path | None) -> int:
@@ -276,8 +368,6 @@ def _write_reports(report: RunReport, out_dir: Path) -> None:
     render_terminal(report, console)
     text_path.write_text(console.export_text(), encoding="utf-8")
     lang = report.lang
-    from agent_health_check.i18n import t
-
     print(f"{t(lang, 'wrote_html')}: {html_path}")
     print(f"{t(lang, 'wrote_json')}: {json_path}")
     print(t(lang, "accept_hint"))

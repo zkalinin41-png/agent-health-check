@@ -1,0 +1,11 @@
+# Local schedule for agent-health-check. This file is a template.
+# It is not installed by this repository.
+#
+# 1. Install the package on the machine that should run the check.
+# 2. Keep secrets in the crontab environment, not in this file and not in git.
+#    crontab -e can set them above the schedule line, for example:
+#    AGENT_HTTP_TOKEN=replace-me
+# 3. Replace both paths below. The log directory must exist and be writable.
+#
+# Monday 06:00, server local time.
+0 6 * * 1 cd /absolute/path/to/your/project && /absolute/path/to/agent-health-check run --config healthcheck.yaml --out reports >> /absolute/path/to/your/project/reports/cron.log 2>&1

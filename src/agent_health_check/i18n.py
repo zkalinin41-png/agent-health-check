@@ -132,6 +132,15 @@ TEXT: Catalog = {
     },
     "volume_note": {"ru": "Пояснение к объему", "en": "Note on the volume"},
     "price_table": {"ru": "Таблица цен снята", "en": "Price table retrieved"},
+    "diff_title": {"ru": "Два запуска рядом", "en": "Two runs side by side"},
+    "diff_left": {"ru": "Слева", "en": "Left"},
+    "diff_right": {"ru": "Справа", "en": "Right"},
+    "diff_case": {"ru": "Пример", "en": "Example"},
+    "diff_missing": {"ru": "нет этого примера", "en": "not in this run"},
+    "diff_summary": {
+        "ru": "Совпало {same}, разошлось {changed}, только слева {left}, только справа {right}.",
+        "en": "Matched {same}, differed {changed}, only on the left {left}, only on the right {right}.",
+    },
 }
 
 

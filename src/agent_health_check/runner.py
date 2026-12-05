@@ -87,6 +87,7 @@ def execute(
         requests_per_month=config.requests_per_month,
         requests_per_month_note=config.requests_per_month_note,
     )
+    golden_name = _display_name(config, golden)
     # Rebuild per-case money from the same table so the case line matches the rollup.
     by_id = {item.case_id: item for item in cost.per_case}
     aligned: list[CaseResult] = []
@@ -121,7 +122,7 @@ def execute(
         model=config.model,
         synthetic=config.synthetic or golden.synthetic,
         lang=config.lang,
-        golden_name=golden.name,
+        golden_name=golden_name,
         summary=summary,
         lifecycle=lifecycle,
         cost=cost,
@@ -269,6 +270,12 @@ def summarize(cases: list[CaseResult], *, lifecycle_level: str) -> Summary:
     )
 
 
+def _display_name(config: Config, golden: GoldenSet) -> str:
+    if config.lang == "en" and golden.name_en:
+        return golden.name_en
+    return golden.name
+
+
 def exit_code(report: RunReport, fail_on: str) -> int:
     if fail_on == "none":
         return 0
@@ -332,7 +339,7 @@ def _failed_prepare(
         model=config.model,
         synthetic=config.synthetic or golden.synthetic,
         lang=config.lang,
-        golden_name=golden.name,
+        golden_name=_display_name(config, golden),
         summary=summary,
         lifecycle=lifecycle,
         cost=cost,

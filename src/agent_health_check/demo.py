@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from datetime import UTC, date, datetime
 from importlib.resources import files
 from pathlib import Path
 
@@ -15,6 +16,14 @@ from agent_health_check.errors import ConfigError
 from agent_health_check.golden import parse_golden
 from agent_health_check.jsonutil import JsonObject, as_object
 from agent_health_check.targets import DemoTarget
+
+# The demo does not read the wall clock. 4 December 2026 is the day the
+# bundled registry was retrieved. gpt-5 and o3 shut down on 2026-12-11,
+# which is 7 days after this date, inside the default 30-day warning.
+# The time of day matches the checked-in terminal capture, so
+# docs/demo-terminal-ru.txt stays a copy of `demo --lang ru`.
+DEMO_AS_OF = date(2026, 12, 4)
+DEMO_STARTED_AT = datetime(2026, 12, 4, 17, 35, 55, tzinfo=UTC)
 
 
 def demo_config(lang: Lang, out_dir: Path) -> Config:

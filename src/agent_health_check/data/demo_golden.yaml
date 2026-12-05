@@ -1,5 +1,6 @@
 # Synthetic golden set for the offline demo. Not a real store. Not real tickets.
 name: "Лавка Пример (synthetic)"
+name_en: "Example Shop (synthetic)"
 description: "Made-up online store support bot. Recorded replies ship with the package."
 synthetic: true
 cases:
